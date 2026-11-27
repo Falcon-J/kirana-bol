@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kirana Bol</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f6f4ef;color:#222}
+main{max-width:520px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#666;font-size:14px;margin-bottom:16px;line-height:1.5}
+#mic{width:100%;padding:22px;font-size:18px;border:0;border-radius:14px;background:#1d4ed8;color:#fff;cursor:pointer}
+#mic.on{background:#dc2626}
+#mic:disabled{background:#999}
+#heard{min-height:24px;margin:12px 0;color:#444;font-style:italic}
+form{display:flex;gap:8px;margin:8px 0}
+input{flex:1;padding:10px;font-size:16px;border:1px solid #bbb;border-radius:8px}
+.s{padding:10px 14px;border:0;border-radius:8px;background:#222;color:#fff;font-size:15px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
+td{padding:9px 10px;border-bottom:1px solid #eee}
+td.n{text-align:right}
+tfoot td{font-weight:700}
+#bill{margin-top:20px;background:#fff;padding:16px;border-radius:10px;display:none}
+.row{display:flex;gap:8px;margin-top:12px}
+.row a,.row button{flex:1;text-align:center;padding:10px;border-radius:8px;text-decoration:none;font-size:15px;border:1px solid #222;background:#fff;color:#222;cursor:pointer}
+.hint{font-size:13px;color:#777;margin-top:16px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kirana Bol</h1>
+  <div class="sub">Bolo: "do kilo chini, teen packet Parle-G" · "bill banao" · "hata do chini" · "naya bill" · "aaj ka hisaab"</div>
+
+  <button id="mic">🎤 Bolna shuru karein</button>
+  <div id="heard"></div>
+
+  <form id="typed">
+    <input id="text" placeholder="Ya yahan likhein" autocomplete="off">
+    <button class="s">Jodein</button>
+  </form>
+
+  <table>
+    <tbody id="cart"></tbody>
+    <tfoot><tr><td>Total</td><td class="n" id="total">₹0</td></tr></tfoot>
+  </table>
+
+  <div id="bill"></div>
+
+  <div class="hint">Rates ITEMS list mein hain (index.html). Awaaz ke liye Chrome ya Edge chahiye. Sales is browser mein save hoti hain.</div>
+</main>
+
+<script>
+const ITEMS = [
+  {name:"Chini",      alias:["chini","cheeni","sugar"],     price:50,  unit:"kg"},
+  {name:"Tel",        alias:["tel","oil"],                  price:160, unit:"litre"},
+  {name:"Parle-G",    alias:["parle","biscuit"],            price:10,  unit:"packet"},
+  {name:"Atta",       alias:["atta","aata"],                price:45,  unit:"kg"},
+  {name:"Chawal",     alias:["chawal","rice"],              price:60,  unit:"kg"},
+  {name:"Daal",       alias:["daal","dal"],                 price:120, unit:"kg"},
+  {name:"Doodh",      alias:["doodh","milk"],               price:60,  unit:"litre"},
+  {name:"Chai patti", alias:["chai patti","patti","chai"],  price:150, unit:"250g"},
+  {name:"Namak",      alias:["namak","salt"],               price:25,  unit:"kg"},
+  {name:"Maggi",      alias:["maggi"],                      price:14,  unit:"packet"}
+];
+const NUMS = {ek:1, do:2, teen:3, char:4, paanch:5, chhe:6, saat:7, aath:8, nau:9, das:10,
+              aadha:0.5, adha:0.5, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, half:0.5};
+const GST = 0.05;
+const $ = id => document.getElementById(id);
+let cart = new Map();                                   // item name -> quantity
+let sales = JSON.parse(localStorage.getItem("kb_sales") || "[]");
+
+const money = n => "₹" + Math.round(n);
+const itemByName = n => ITEMS.find(i => i.name === n);
+const total = () => [...cart].reduce((sum, [n, q]) => sum + q * itemByName(n).price, 0);
+
+function speak(text){
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "hi-IN";
+  speechSynthesis.speak(u);
+}
+
+function quantityIn(seg){
+  const digit = seg.match(/\d+(\.\d+)?/);
+  if (digit) return parseFloat(digit[0]);
+  for (const w of seg.split(/\s+/)) if (w in NUMS) return NUMS[w];
+  return 1;
+}
+
+function findItem(seg, onlyInCart = false){
+  return ITEMS.find(i => i.alias.some(a => seg.includes(a)) && (!onlyInCart || cart.has(i.name)));
+}
+
+function render(){
+  const rows = [...cart].map(([n, q]) => {
+    const it = itemByName(n);
+    return `<tr><td>${n} × ${q} ${it.unit}</td><td class="n">${money(q * it.price)}</td></tr>`;
+  });
+  $("cart").innerHTML = rows.join("") || `<tr><td>Abhi koi item nahi</td><td></td></tr>`;
+  $("total").textContent = money(total());
+}
+
+function addSegment(seg){
+  const it = findItem(seg);
+  if (!it) return null;
+  const q = quantityIn(seg);
+  cart.set(it.name, (cart.get(it.name) || 0) + q);
+  return `${it.name} ${q}`;
+}
+
+function removeSegment(seg){
+  const it = findItem(seg, true);
+  if (!it) return null;
+  cart.delete(it.name);
+  return it.name;
+}
+
+function makeBill(){
+  if (!cart.size) return speak("Pehle item bolein");
+  const lines = [...cart];
+  const sub = total(), gst = sub * GST, grand = sub + gst;
+  sales.push({ at: new Date().toISOString(), total: grand, items: lines });
+  localStorage.setItem("kb_sales", JSON.stringify(sales));
+
+  const text = lines.map(([n, q]) => `${n} ${q} ${itemByName(n).unit} = ${money(q * itemByName(n).price)}`).join("\n")
+    + `\nSubtotal ${money(sub)}\nGST 5% ${money(gst)}\nTotal ${money(grand)}`;
+  const wa = "https://wa.me/?text=" + encodeURIComponent("Kirana Bol bill\n" + text);
+
+  $("bill").style.display = "block";
+  $("bill").innerHTML = `<strong>Bill</strong><pre style="white-space:pre-wrap">${text}</pre>
+    <div class="row"><a href="${wa}" target="_blank" rel="noopener">WhatsApp par bhejein</a><button onclick="window.print()">Print</button></div>`;
+  speak(`Bill bana diya. Total ${money(grand)} rupaye`);
+  cart = new Map();
+  render();
+}
+
+function dayReport(){
+  const today = new Date().toDateString();
+  const todays = sales.filter(s => new Date(s.at).toDateString() === today);
+  const sum = todays.reduce((a, s) => a + s.total, 0);
+  const counts = {};
+  todays.forEach(s => s.items.forEach(([n, q]) => counts[n] = (counts[n] || 0) + q));
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n).join(", ") || "koi nahi";
+  const msg = `Aaj ${todays.length} bill. Kul bikri ${money(sum)} rupaye. Sabse zyada bikne wale: ${top}`;
+
+  $("bill").style.display = "block";
+  $("bill").innerHTML = `<strong>Aaj ka hisaab</strong><p>${msg}</p>`;
+  speak(msg);
+}
+
+function handle(raw){
+  const t = raw.toLowerCase().trim();
+  if (!t) return;
+  $("heard").textContent = `Suna: "${raw}"`;
+
+  if (/bill (banao|bana)/.test(t)) return makeBill();
+  if (/naya bill|clear/.test(t)) { cart = new Map(); render(); return speak("Naya bill shuru"); }
+  if (/aaj ka hisaab/.test(t)) return dayReport();
+  if (/hata/.test(t)) {
+    const gone = removeSegment(t.replace(/hata( do)?/, ""));
+    render();
+    return speak(gone ? `${gone} hata diya` : "Ye item bill mein nahi hai");
+  }
+
+  const added = t.split(/,| aur | and /).map(s => s.trim()).filter(Boolean).map(addSegment).filter(Boolean);
+  render();
+  if (!added.length) return speak("Samajh nahi aaya, phir se bolein");
+  speak(`${added.join(", ")} joda. Total ${money(total())} rupaye`);
+}
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) {
+  const rec = new SR();
+  rec.lang = "hi-IN";
+  rec.interimResults = false;
+  let listening = false;
+  const setMic = (on) => {
+    listening = on;
+    $("mic").classList.toggle("on", on);
+    $("mic").textContent = on ? "⏹ Rokein" : "🎤 Bolna shuru karein";
+  };
+  rec.onresult = e => handle(e.results[0][0].transcript);
+  rec.onend = () => setMic(false);
+  rec.onerror = () => { $("heard").textContent = "Awaaz nahi suni, phir se try karein"; setMic(false); };
+  $("mic").onclick = () => { if (listening) rec.stop(); else { setMic(true); rec.start(); } };
+} else {
+  $("mic").disabled = true;
+  $("mic").textContent = "Is browser mein awaaz nahi chalti. Neeche likhein.";
+}
+
+$("typed").onsubmit = e => { e.preventDefault(); handle($("text").value); $("text").value = ""; };
+render();
+</script>
+</body>
+</html>
