@@ -6,75 +6,137 @@
 <title>Kirana Bol</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:#f6f4ef;color:#222}
-main{max-width:520px;margin:0 auto;padding:20px}
-h1{font-size:22px;margin:0 0 4px}
-.sub{color:#666;font-size:14px;margin-bottom:16px;line-height:1.5}
-#mic{width:100%;padding:22px;font-size:18px;border:0;border-radius:14px;background:#1d4ed8;color:#fff;cursor:pointer}
-#mic.on{background:#dc2626}
-#mic:disabled{background:#999}
-#heard{min-height:24px;margin:12px 0;color:#444;font-style:italic}
-form{display:flex;gap:8px;margin:8px 0}
-input{flex:1;padding:10px;font-size:16px;border:1px solid #bbb;border-radius:8px}
-.s{padding:10px 14px;border:0;border-radius:8px;background:#222;color:#fff;font-size:15px;cursor:pointer}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
-td{padding:9px 10px;border-bottom:1px solid #eee}
-td.n{text-align:right}
-tfoot td{font-weight:700}
-#bill{margin-top:20px;background:#fff;padding:16px;border-radius:10px;display:none}
-.row{display:flex;gap:8px;margin-top:12px}
-.row a,.row button{flex:1;text-align:center;padding:10px;border-radius:8px;text-decoration:none;font-size:15px;border:1px solid #222;background:#fff;color:#222;cursor:pointer}
-.hint{font-size:13px;color:#777;margin-top:16px;line-height:1.5}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fbfbea;color:#14201a}
+main{max-width:560px;margin:0 auto;padding:28px 18px 40px}
+.eyebrow{font-size:11px;letter-spacing:.14em;color:#0b4d3b;font-weight:600}
+header h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:42px;line-height:1.05;margin:8px 0 0}
+header em{font-style:italic}
+header p{margin:10px 0 22px;color:#5a665f;font-size:15px}
+.steps{display:flex;gap:8px;margin-bottom:18px;font-size:13px;color:#8a938d}
+.steps span{flex:1;padding:6px 0;text-align:center;border-bottom:3px solid #e3e3d2}
+.steps span.on{color:#0b4d3b;border-color:#0b4d3b;font-weight:600}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+#mic{width:100%;padding:22px;font-size:18px;font-weight:600;border:1px solid #6d4fd6;border-radius:999px;background:#e9dffc;color:#2a1a5e;cursor:pointer}
+#mic.on{background:#0b4d3b;border-color:#0b4d3b;color:#fff;animation:pulse 1.2s infinite}
+#mic:disabled{background:#9a9a9a;cursor:not-allowed}
+@keyframes pulse{50%{opacity:.75}}
+#heard{min-height:22px;margin:12px 2px 0;color:#444;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid #c9d8cf;background:#f5f8f3;color:#0b4d3b;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+.chip:hover{background:#e6efe8}
+form{display:flex;gap:8px;margin-top:12px}
+input{flex:1;padding:10px 12px;font-size:15px;border:1px solid #c9c9c9;border-radius:10px}
+.btn{padding:10px 14px;border:0;border-radius:10px;background:#0b4d3b;color:#fff;font-size:15px;cursor:pointer}
+.btn.ghost{background:#fff;color:#1c1c1c;border:1px solid #c9c9c9}
+.btn.ok{background:#15803d}
+.btn.no{background:#fff;color:#b91c1c;border:1px solid #f0b4b4}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1}
+h2{font-size:15px;margin:0 0 10px;color:#444}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:9px 2px;border-bottom:1px solid #eee}
+td.n{text-align:right;white-space:nowrap}
+tr.total td{font-weight:700;border-bottom:0;padding-top:12px}
+.empty{color:#888;padding:8px 0;font-size:14px}
+#pending{display:none;border:2px solid #0b4d3b}
+#pending .lines{font-size:16px;margin-bottom:12px}
+#bill pre{white-space:pre-wrap;background:#fafafa;border:1px dashed #bbb;border-radius:10px;padding:14px;font-size:14px;line-height:1.5;margin:0 0 12px}
+#bill{display:none}
+details{font-size:14px;color:#555}
+details li{margin:4px 0}
+.foot{font-size:12px;color:#888;margin-top:14px;line-height:1.5}
 </style>
 </head>
 <body>
 <main>
-  <h1>Kirana Bol</h1>
-  <div class="sub">Bolo: "do kilo chini, teen packet Parle-G" · "bill banao" · "hata do chini" · "naya bill" · "aaj ka hisaab"</div>
+  <header>
+    <div class="eyebrow">KIRANA BOL · VOICE BILLING</div>
+    <h1>Dukaan ka bill,<br><em>bolkar.</em></h1>
+    <p>Speak the order, check it, get the bill.</p>
+  </header>
 
-  <button id="mic">🎤 Bolna shuru karein</button>
-  <div id="heard"></div>
+  <div class="steps" aria-hidden="true">
+    <span id="s1">1 · Bolo</span><span id="s2">2 · Haan</span><span id="s3">3 · Bill</span>
+  </div>
 
-  <form id="typed">
-    <input id="text" placeholder="Ya yahan likhein" autocomplete="off">
-    <button class="s">Jodein</button>
-  </form>
+  <section class="card">
+    <button id="mic">🎤 Bolo</button>
+    <div id="heard">Mic dabayein aur order bolein.</div>
+    <div class="chips">
+      <button class="chip" data-say="do kilo chini, teen packet Parle-G">do kilo chini, teen packet Parle-G</button>
+      <button class="chip" data-say="ek litre tel, do kilo atta">ek litre tel, do kilo atta</button>
+      <button class="chip" data-say="paanch Maggi, ek Doodh">paanch Maggi, ek Doodh</button>
+    </div>
+    <details class="typed">
+      <summary>Type instead</summary>
+      <form id="typed">
+        <input id="text" placeholder="Order likhein" autocomplete="off">
+        <button class="btn ghost">Jodein</button>
+      </form>
+    </details>
+  </section>
 
-  <table>
-    <tbody id="cart"></tbody>
-    <tfoot><tr><td>Total</td><td class="n" id="total">₹0</td></tr></tfoot>
-  </table>
+  <section class="card" id="pending">
+    <h2>Ye joden?</h2>
+    <div class="lines" id="pendingLines"></div>
+    <div class="row">
+      <button class="btn ok" id="yes">Haan</button>
+      <button class="btn no" id="no">Nahi</button>
+    </div>
+  </section>
 
-  <div id="bill"></div>
+  <section class="card">
+    <h2>Bill</h2>
+    <table>
+      <tbody id="cart"></tbody>
+      <tfoot><tr class="total"><td>Total</td><td class="n" id="total">₹0</td></tr></tfoot>
+    </table>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="makeBill">Bill banao</button>
+      <button class="btn ghost" id="clear">Naya bill</button>
+      <button class="btn ghost" id="day">Aaj ka hisaab</button>
+    </div>
+  </section>
 
-  <div class="hint">Rates ITEMS list mein hain (index.html). Awaaz ke liye Chrome ya Edge chahiye. Sales is browser mein save hoti hain.</div>
+  <section class="card" id="bill"></section>
+
+  <details class="card">
+    <summary>Bolne ke shabd</summary>
+    <ul>
+      <li>"do kilo chini" · "teen packet Parle-G" · "ek litre tel"</li>
+      <li>"haan" confirm karta hai. "nahi" cancel karta hai.</li>
+      <li>"hata do chini" · "bill banao" · "naya bill" · "aaj ka hisaab"</li>
+    </ul>
+  </details>
+
+  <div class="foot">Rates ITEMS list mein hain (index.html). Awaaz ke liye Chrome ya Edge chahiye. Sales is browser mein save hoti hain. GST flat 5% demo ke liye.</div>
 </main>
 
 <script>
 const ITEMS = [
-  {name:"Chini",      alias:["chini","cheeni","sugar"],     price:50,  unit:"kg"},
-  {name:"Tel",        alias:["tel","oil"],                  price:160, unit:"litre"},
-  {name:"Parle-G",    alias:["parle","biscuit"],            price:10,  unit:"packet"},
-  {name:"Atta",       alias:["atta","aata"],                price:45,  unit:"kg"},
-  {name:"Chawal",     alias:["chawal","rice"],              price:60,  unit:"kg"},
-  {name:"Daal",       alias:["daal","dal"],                 price:120, unit:"kg"},
-  {name:"Doodh",      alias:["doodh","milk"],               price:60,  unit:"litre"},
-  {name:"Chai patti", alias:["chai patti","patti","chai"],  price:150, unit:"250g"},
-  {name:"Namak",      alias:["namak","salt"],               price:25,  unit:"kg"},
-  {name:"Maggi",      alias:["maggi"],                      price:14,  unit:"packet"}
+  {name:"Chini",      alias:["chini","cheeni","sugar"],    price:50,  unit:"kg"},
+  {name:"Tel",        alias:["tel","oil"],                 price:160, unit:"litre"},
+  {name:"Parle-G",    alias:["parle","biscuit"],           price:10,  unit:"packet"},
+  {name:"Atta",       alias:["atta","aata"],               price:45,  unit:"kg"},
+  {name:"Chawal",     alias:["chawal","rice"],             price:60,  unit:"kg"},
+  {name:"Daal",       alias:["daal","dal"],                price:120, unit:"kg"},
+  {name:"Doodh",      alias:["doodh","milk"],              price:60,  unit:"litre"},
+  {name:"Chai patti", alias:["chai patti","patti","chai"], price:150, unit:"250g"},
+  {name:"Namak",      alias:["namak","salt"],              price:25,  unit:"kg"},
+  {name:"Maggi",      alias:["maggi"],                     price:14,  unit:"packet"}
 ];
-const NUMS = {ek:1, do:2, teen:3, char:4, paanch:5, chhe:6, saat:7, aath:8, nau:9, das:10,
-              aadha:0.5, adha:0.5, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, half:0.5};
-Object.assign(NUMS, {"एक":1,"दो":2,"तीन":3,"चार":4,"पांच":5,"पाँच":5,"छह":6,"सात":7,"आठ":8,"नौ":9,"दस":10,"आधा":0.5});
 const HI_ALIASES = {"Chini":["चीनी"],"Tel":["तेल"],"Parle-G":["पारले","पार्ले"],"Atta":["आटा"],"Chawal":["चावल"],"Daal":["दाल"],"Doodh":["दूध"],"Chai patti":["चाय पत्ती","चाय"],"Namak":["नमक"],"Maggi":["मैगी"]};
+const NUMS = {ek:1,do:2,teen:3,char:4,paanch:5,chhe:6,saat:7,aath:8,nau:9,das:10,aadha:0.5,adha:0.5,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:0.5,
+              "एक":1,"दो":2,"तीन":3,"चार":4,"पांच":5,"पाँच":5,"छह":6,"सात":7,"आठ":8,"नौ":9,"दस":10,"आधा":0.5};
 const GST = 0.05;
 const $ = id => document.getElementById(id);
-let cart = new Map();                                   // item name -> quantity
-let sales = JSON.parse(localStorage.getItem("kb_sales") || "[]");
-
 const money = n => "₹" + Math.round(n);
 const itemByName = n => ITEMS.find(i => i.name === n);
-const total = () => [...cart].reduce((sum, [n, q]) => sum + q * itemByName(n).price, 0);
+const total = () => [...cart].reduce((s, [n, q]) => s + q * itemByName(n).price, 0);
+
+let cart = new Map();     // confirmed items: name -> quantity
+let pending = null;       // [{name, q}] waiting for Haan/Nahi
+let sales = JSON.parse(localStorage.getItem("kb_sales") || "[]");
 
 function speak(text){
   if (!("speechSynthesis" in window)) return;
@@ -92,7 +154,12 @@ function quantityIn(seg){
 }
 
 function findItem(seg, onlyInCart = false){
-  return ITEMS.find(i => [...i.alias, ...(HI_ALIASES[i.name] || [])].some(a => seg.includes(a)) && (!onlyInCart || cart.has(i.name)));
+  return ITEMS.find(i => [...i.alias, ...(HI_ALIASES[i.name] || [])].some(a => seg.includes(a))
+                         && (!onlyInCart || cart.has(i.name)));
+}
+
+function setStep(n){
+  [1,2,3].forEach(k => $("s"+k).classList.toggle("on", k === n));
 }
 
 function render(){
@@ -100,26 +167,32 @@ function render(){
     const it = itemByName(n);
     return `<tr><td>${n} × ${q} ${it.unit}</td><td class="n">${money(q * it.price)}</td></tr>`;
   });
-  $("cart").innerHTML = rows.join("") || `<tr><td>Abhi koi item nahi</td><td></td></tr>`;
+  $("cart").innerHTML = rows.join("") || `<tr><td class="empty">Abhi koi item nahi</td><td></td></tr>`;
   $("total").textContent = money(total());
+
+  $("pending").style.display = pending ? "block" : "none";
+  if (pending) {
+    $("pendingLines").textContent = pending.map(p => `${p.name} × ${p.q} ${itemByName(p.name).unit}`).join(", ");
+  }
+  setStep(pending ? 2 : 1);
 }
 
-function addSegment(seg){
-  const it = findItem(seg);
-  if (!it) return null;
-  const q = quantityIn(seg);
-  cart.set(it.name, (cart.get(it.name) || 0) + q);
-  return `${it.name} ${q}`;
+function commitPending(){
+  for (const p of pending) cart.set(p.name, (cart.get(p.name) || 0) + p.q);
+  const added = pending.map(p => p.name).join(", ");
+  pending = null;
+  render();
+  speak(`${added} joda. Total ${money(total())} rupaye`);
 }
 
-function removeSegment(seg){
-  const it = findItem(seg, true);
-  if (!it) return null;
-  cart.delete(it.name);
-  return it.name;
+function cancelPending(){
+  pending = null;
+  render();
+  speak("Theek hai, cancel kar diya");
 }
 
 function makeBill(){
+  if (pending) return speak("Pehle haan ya nahi bolein");
   if (!cart.size) return speak("Pehle item bolein");
   const lines = [...cart];
   const sub = total(), gst = sub * GST, grand = sub + gst;
@@ -131,10 +204,12 @@ function makeBill(){
   const wa = "https://wa.me/?text=" + encodeURIComponent("Kirana Bol bill\n" + text);
 
   $("bill").style.display = "block";
-  $("bill").innerHTML = `<strong>Bill</strong><pre style="white-space:pre-wrap">${text}</pre>
-    <div class="row"><a href="${wa}" target="_blank" rel="noopener">WhatsApp par bhejein</a><button onclick="window.print()">Print</button></div>`;
+  $("bill").innerHTML = `<h2>Bill</h2><pre>${text}</pre>
+    <div class="row"><a class="btn" style="text-decoration:none;text-align:center" href="${wa}" target="_blank" rel="noopener">WhatsApp par bhejein</a>
+    <button class="btn ghost" onclick="window.print()">Print</button></div>`;
   speak(`Bill bana diya. Total ${money(grand)} rupaye`);
   cart = new Map();
+  setStep(3);
   render();
 }
 
@@ -146,9 +221,8 @@ function dayReport(){
   todays.forEach(s => s.items.forEach(([n, q]) => counts[n] = (counts[n] || 0) + q));
   const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n).join(", ") || "koi nahi";
   const msg = `Aaj ${todays.length} bill. Kul bikri ${money(sum)} rupaye. Sabse zyada bikne wale: ${top}`;
-
   $("bill").style.display = "block";
-  $("bill").innerHTML = `<strong>Aaj ka hisaab</strong><p>${msg}</p>`;
+  $("bill").innerHTML = `<h2>Aaj ka hisaab</h2><p>${msg}</p>`;
   speak(msg);
 }
 
@@ -157,23 +231,38 @@ function handle(raw){
   if (!t) return;
   $("heard").textContent = `Suna: "${raw}"`;
 
+  if (pending && /haan|हाँ|हां|ha$|yes/.test(t)) return commitPending();
+  if (pending && /nahi|नहीं|no$/.test(t)) return cancelPending();
   if (/bill (banao|bana)|बिल/.test(t)) return makeBill();
-  if (/naya bill|clear/.test(t)) { cart = new Map(); render(); return speak("Naya bill shuru"); }
+  if (/naya bill|clear/.test(t)) { cart = new Map(); pending = null; render(); return speak("Naya bill shuru"); }
   if (/aaj ka hisaab/.test(t)) return dayReport();
   if (/hata|हटा/.test(t)) {
-    const gone = removeSegment(t.replace(/hata( do)?|हटा( दो)?/, ""));
+    const it = findItem(t.replace(/hata( do)?|हटा( दो)?/, ""), true);
+    if (it) cart.delete(it.name);
     render();
-    return speak(gone ? `${gone} hata diya` : "Ye item bill mein nahi hai");
+    return speak(it ? `${it.name} hata diya` : "Ye item bill mein nahi hai");
   }
 
-  const added = t.split(/,| aur | and /).map(s => s.trim()).filter(Boolean).map(addSegment).filter(Boolean);
-  render();
-  if (!added.length) {
-    $("heard").textContent = `Item nahi mila: "${raw}"`;
+  const lines = t.split(/,| aur | and /).map(s => s.trim()).filter(Boolean).flatMap(seg => {
+    const it = findItem(seg);
+    return it ? [{ name: it.name, q: quantityIn(seg) }] : [];
+  });
+  if (!lines.length) {
+    $("heard").textContent = `Item nahi mila: "${raw}". Dobara bolein.`;
     return speak("Samajh nahi aaya, phir se bolein");
   }
-  speak(`${added.join(", ")} joda. Total ${money(total())} rupaye`);
+  pending = lines;
+  render();
+  speak(`${lines.map(l => `${l.name} ${l.q}`).join(", ")}. Haan bolein ya nahi.`);
 }
+
+$("yes").onclick = commitPending;
+$("no").onclick = cancelPending;
+$("makeBill").onclick = makeBill;
+$("clear").onclick = () => handle("naya bill");
+$("day").onclick = dayReport;
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => handle(c.dataset.say));
+$("typed").onsubmit = e => { e.preventDefault(); handle($("text").value); $("text").value = ""; };
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (SR) {
@@ -181,21 +270,20 @@ if (SR) {
   rec.lang = "hi-IN";
   rec.interimResults = false;
   let listening = false;
-  const setMic = (on) => {
+  const setMic = on => {
     listening = on;
     $("mic").classList.toggle("on", on);
-    $("mic").textContent = on ? "⏹ Rokein" : "🎤 Bolna shuru karein";
+    $("mic").textContent = on ? "⏹ Ruko" : "🎤 Bolo";
   };
   rec.onresult = e => handle(e.results[0][0].transcript);
   rec.onend = () => setMic(false);
-  rec.onerror = () => { $("heard").textContent = "Awaaz nahi suni, phir se try karein"; setMic(false); };
+  rec.onerror = () => { $("heard").textContent = "Awaaz nahi suni. Dobara dabayein."; setMic(false); };
   $("mic").onclick = () => { if (listening) rec.stop(); else { setMic(true); rec.start(); } };
 } else {
   $("mic").disabled = true;
-  $("mic").textContent = "Is browser mein awaaz nahi chalti. Neeche likhein.";
+  $("mic").textContent = "Is browser mein awaaz nahi. Neeche likhein.";
 }
 
-$("typed").onsubmit = e => { e.preventDefault(); handle($("text").value); $("text").value = ""; };
 render();
 </script>
 </body>
